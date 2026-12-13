@@ -23,7 +23,7 @@ class DisplayControllerPage extends HookWidget {
     final vm = useDisplayControllerViewModel();
     final state = vm.state;
     final permissionBannerDismissed = useState(false);
-    final viewMode = useState(DisplayViewMode.list);
+    final viewMode = useState(DisplayViewMode.layout);
     final bodyKey = useMemoized(GlobalKey.new);
     final initialSizeReported = useRef(false);
     useEffect(() {
@@ -124,9 +124,11 @@ class DisplayControllerPage extends HookWidget {
                   ),
                   child: Align(
                     alignment: Alignment.centerRight,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 12,
+                      runSpacing: 8,
                       children: [
                         SegmentedButton<DisplayWindowMode>(
                           key: const ValueKey('windowModeToggle'),
@@ -137,11 +139,13 @@ class DisplayControllerPage extends HookWidget {
                               value: DisplayWindowMode.separate,
                               tooltip: 'Separate windows',
                               icon: Icon(Icons.filter_none),
+                              label: Text('Separate windows'),
                             ),
                             ButtonSegment(
                               value: DisplayWindowMode.composite,
                               tooltip: 'Single layout',
                               icon: Icon(Icons.dashboard),
+                              label: Text('Single layout'),
                             ),
                           ],
                           selected: {state.windowMode},

@@ -115,7 +115,12 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        final chromeHeight = 640 - tester.getSize(find.byType(ListView)).height;
+        final bodyHeight =
+            tester
+                .getTopLeft(find.byKey(const ValueKey('controllerFooter')))
+                .dy -
+            tester.getBottomLeft(find.byType(Divider).first).dy;
+        final chromeHeight = 640 - bodyHeight;
         expect(heights, [chromeHeight + 12 * kDisplayRowHeight + 11]);
         if (permission == PermissionState.denied) {
           await tester.tap(find.byTooltip('Dismiss'));
@@ -123,7 +128,7 @@ void main() {
         }
         api.setDisplays([display('only')]);
         await tester.pumpAndSettle();
-        await tester.tap(find.byTooltip('Display layout'));
+        await tester.tap(find.byTooltip('Display list'));
         await tester.pumpAndSettle();
         expect(heights, hasLength(1));
         expect(tester.takeException(), isNull);
@@ -197,14 +202,26 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('1 display'), findsOneWidget);
-    expect(find.byTooltip('Separate windows'), findsOneWidget);
-    expect(find.byTooltip('Single layout'), findsOneWidget);
-    await tester.tap(find.byTooltip('Single layout'));
-    await tester.pumpAndSettle();
+    expect(find.text('Separate windows'), findsOneWidget);
+    expect(find.text('Single layout'), findsOneWidget);
     final mode = tester.widget<SegmentedButton<DisplayWindowMode>>(
       find.byKey(const ValueKey('windowModeToggle')),
     );
     expect(mode.selected, {DisplayWindowMode.composite});
+    final view = tester.widget<SegmentedButton<DisplayViewMode>>(
+      find.byKey(const ValueKey('viewModeToggle')),
+    );
+    expect(view.selected, {DisplayViewMode.layout});
+    await tester.tap(find.text('Separate windows'));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<SegmentedButton<DisplayWindowMode>>(
+            find.byKey(const ValueKey('windowModeToggle')),
+          )
+          .selected,
+      {DisplayWindowMode.separate},
+    );
     expect(mode.showSelectedIcon, isFalse);
     expect(windows.opened, isEmpty);
     await tester.pumpWidget(const SizedBox());
@@ -289,6 +306,7 @@ void main() {
         await windows.controller.close();
       });
       await logic.init();
+      await logic.setWindowMode(DisplayWindowMode.separate);
       await logic.setEnabled('a', true);
       await logic.setEnabled('b', true);
       expect(windows.opened.keys, unorderedEquals(['a', 'b']));

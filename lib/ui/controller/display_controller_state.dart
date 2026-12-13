@@ -42,7 +42,7 @@ class DisplayControllerState {
     this.rows = const [],
     this.permission = PermissionState.granted,
     this.errorMessage,
-    this.windowMode = DisplayWindowMode.separate,
+    this.windowMode = DisplayWindowMode.composite,
     this.switchingMode = false,
   });
 
